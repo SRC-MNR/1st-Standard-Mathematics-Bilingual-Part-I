@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200, initial-scale=1.0">
+<title>1st Standard Mathematics Bilingual Question Paper Generator</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef3f8,#e8eef7);margin:0;padding:20px;color:#222}
+.container{max-width:950px;margin:auto}
+h1{text-align:center;color:#183b69}
+.subtitle{text-align:center;color:#555;margin-bottom:8px}
+.panel{background:#fff;margin:18px 0;padding:20px 25px;border-radius:12px;box-shadow:0 4px 15px #0001;border-left:6px solid #183b69}
+.green{border-left-color:#2e7d32}
+.orange{border-left-color:#f57c00}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-weight:bold;display:block;margin-bottom:5px}
+input,select{width:100%;padding:9px;border:1px solid #bbb;border-radius:8px;font-size:15px}
+.pill-row{display:flex;gap:12px;flex-wrap:wrap}
+.pill{padding:10px 18px;border:2px solid #ccd8e5;border-radius:24px;cursor:pointer}
+.pill input{width:auto}
+.pill.selected{background:#f57c00;color:#fff}
+button{background:#183b69;color:#fff;border:0;padding:12px 22px;border-radius:24px;cursor:pointer;margin:5px;font-weight:bold}
+.secondary{background:#607d9e}
+.reset{background:#b33}
+.answerBtn{background:#16865b}
+.btnrow{text-align:center;margin:18px}
+#paper{background:#fff;padding:15mm;width:210mm;min-height:297mm;margin:auto;box-shadow:0 2px 14px #0002;border:2px solid #222;line-height:1.6}
+.school-name{text-align:center;font-size:22px;font-weight:bold}
+.subject-line{text-align:center}
+.test-title{text-align:center;font-size:17px;font-weight:bold;margin:5px}
+.meta-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+.section-title{font-weight:bold;background:#eef2f8;padding:7px 10px;border-left:4px solid #183b69;margin-top:18px}
+ol{padding-left:25px}
+li{margin-bottom:10px}
+.qmark{color:#a33;font-weight:bold;font-size:13px}
+.marks-formula-box{text-align:center;font-weight:bold;margin-top:16px;padding:9px;border:2px dashed #183b69;background:#f4f8ff}
+.pdf-footer{text-align:center;border-top:1px solid #ccc;margin-top:28px;padding-top:6px;font-size:12px}
+#answerSection{display:none;page-break-before:always}
+.answer-title{text-align:center;color:#16865b;font-size:19px;font-weight:bold}
+
+@media print{
+  body{background:#fff;padding:0}
+  .no-print{display:none!important}
+  #paper{width:100%;box-shadow:none;border:2px solid #000}
+  @page{size:A4;margin:10mm}
+  #answerSection.print-with-answers{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1 class="no-print">1st Standard Mathematics Question Paper Generator</h1>
+<div class="subtitle no-print">1st Standard Mathematics (Bilingual) – Part I | 2026-27[cite: 4]</div>
+<div class="subtitle no-print" style="font-size:13px;color:#16865b">Questions appear in English and Kannada. Answers are provided in English.</div>
+
+<div class="panel no-print">
+  <h2>1. School and Examination Details</h2>
+  <div class="grid">
+    <div><label>School Name</label><input id="schoolName"></div>
+    <div><label>Subject</label><input value="Mathematics (Bilingual)"></div>
+    <div><label>Class</label><input value="1st Standard"></div>
+    <div><label>Academic Year</label><input id="year" value="2026-27"></div>
+    <div><label>Teacher Name</label><input id="teacher"></div>
+    <div><label>Date</label><input id="date" type="date"></div>
+  </div>
+</div>
+
+<div class="panel green no-print">
+  <h2>2. Select Chapter</h2>
+  <div class="grid">
+    <div><label>Unit / Chapter</label><select id="section"></select></div>
+    <div><label>Sub-Topic</label><select id="chapter"></select></div>
+  </div>
+</div>
+
+<div class="panel orange no-print">
+  <h2>3. Total Marks</h2>
+  <div class="pill-row">
+    <label class="pill"><input type="radio" name="marks" value="15"> 15 Marks</label>
+    <label class="pill selected"><input type="radio" name="marks" value="20" checked> 20 Marks</label>
+    <label class="pill"><input type="radio" name="marks" value="25"> 25 Marks</label>
+  </div>
+  <div class="btnrow">
+    <button onclick="generate()">Generate Question Paper</button>
+    <button class="secondary" onclick="shuffle()">Change Questions</button>
+    <button class="reset" onclick="resetAll()">Reset</button>
+  </div>
+</div>
+
+<!-- Blog Promotion Banner -->
+<div class="no-print" style="text-align:center;margin:15px 0;">
+  <a href="https://bilingualmediumschools.blogspot.com/2026/04/home-page.html"
+     target="_blank"
+     style="display:inline-block; background:#1565c0; color:#fff; text-decoration:none; padding:10px 18px; border-radius:8px; font-weight:bold; font-size:16px;">
+     ರಚನೆ: ಮನೋಹರ್ ಆರ್‌ ಕೆ.ಜಿ.ಎಫ್<br>
+    🌐 School Resource Centre – Click Here to Visit
+  </a>
+</div>
+
+</div>
+
+<div id="paper" style="display:none"></div>
+
+<div class="btnrow no-print" id="actions" style="display:none">
+  <button onclick="window.print()">Print A4</button>
+  <button class="secondary" onclick="addQuestion()">Add My Own Question</button>
+  <button class="answerBtn" onclick="toggleAnswers()">Answer Key</button>
+  <div><input id="includeAnswers" type="checkbox"> <label style="display:inline" for="includeAnswers">Include answers in print</label></div>
+</div>
+
+<script>
+const DATA = {
+  "Chapter 1 – Finding the Furry Cat! (ತುಪ್ಪಳದ ಬೆಕ್ಕನ್ನು ಹುಡುಕುವುದು)": [
+    {
+      "no": 1,
+      "name": "Positional Concepts (ಸ್ಥಾನ ಸೂಚಕಗಳು)",
+      "type": "Concept",
+      "q1": [
+        {"q": "Where is the cat sitting? / ಬೆಕ್ಕು ಎಲ್ಲಿ ಕುಳಿತಿದೆ?", "a": "On the window shed / ಕಿಟಕಿಯ ಮೇಲೆ"},
+        {"q": "Where is the cat sleeping? / ಬೆಕ್ಕು ಎಲ್ಲಿ ಮಲಗಿದೆ?", "a": "Under the bed / ಹಾಸಿಗೆಯ ಕೆಳಗೆ"},
+        {"q": "Is the ball inside or outside the basket? / ಚೆಂಡು ಬುಟ್ಟಿಯ ಒಳಗೆ ಇದೆಯೇ ಅಥವಾ ಹೊರಗೆ?", "a": "Inside / ಒಳಗೆ"},
+        {"q": "Where do you throw garbage? / ಕಸವನ್ನು ಎಲ್ಲಿ ಎಸೆಯಬೇಕು?", "a": "Inside the dustbin / ಕಸದ ಬುಟ್ಟಿಯ ಒಳಗೆ"}
+      ],
+      "q2": [
+        {"q": "Give examples of positional words you learned. / ನೀವು ಕಲಿತ ಸ್ಥಾನ ಸೂಚಕ ಪದಗಳಿಗೆ ಉದಾಹರಣೆ ಕೊಡಿ.", "a": "Inside, outside, above, below, on, and under."},
+        {"q": "Where do you keep your shoes? / ನಿಮ್ಮ ಶೂಗಳನ್ನು ಎಲ್ಲಿ ಇಡುತ್ತೀರಿ?", "a": "Inside the room or outside the room / ಕೋಣೆಯ ಒಳಗೆ ಅಥವಾ ಹೊರಗೆ"}
+      ],
+      "q4": [
+        {"q": "Explain positional words with examples from your classroom. / ನಿಮ್ಮ ತರಗತಿಯ ವಸ್ತುಗಳನ್ನು ಬಳಸಿ ಸ್ಥಾನ ಸೂಚಕ ಪದಗಳನ್ನು ವಿವರಿಸಿ.", "a": "Positional words describe where objects are located. For example, the chalk is on the table, and the bag is under the desk."}
+      ]
+    }
+  ],
+  "Chapter 2 – What is Long? What is Round? (ಯಾವುದು ಉದ್ದ? ಯಾವುದು ದುಂಡು?)": [
+    {
+      "no": 2,
+      "name": "Shapes, Rolling and Sliding (ಆಕೃತಿಗಳು, ಉರುಳುವುದು ಮತ್ತು ಜಾರುವುದು)",
+      "type": "Concept",
+      "q1": [
+        {"q": "Does a ball roll or slide? / ಚೆಂಡು ಉರುಳುತ್ತದೆಯೇ ಅಥವಾ ಜಾರುತ್ತದೆಯೇ?", "a": "Rolls / ಉರುಳುತ್ತದೆ"},
+        {"q": "Does a pencil box roll or slide? / ಪೆನ್ಸಿಲ್ ಬಾಕ್ಸ್ ಉರುಳುತ್ತದೆಯೇ ಅಥವಾ ಜಾರುತ್ತದೆಯೇ?", "a": "Slides / ಜಾರುತ್ತದೆ"},
+        {"q": "Name a round object. / ದುಂಡನೆಯ ವಸ್ತುವೊಂದನ್ನು ಹೆಸರಿಸಿ.", "a": "Ball / ಚೆಂಡು"},
+        {"q": "Name a long object. / ಉದ್ದನೆಯ ವಸ್ತುವೊಂದನ್ನು ಹೆಸರಿಸಿ.", "a": "Pencil / ಪೆನ್ಸಿಲ್"}
+      ],
+      "q2": [
+        {"q": "Why do round objects roll? / ದುಂಡನೆಯ ವಸ್ತುಗಳು ಯಾಕೆ ಉರುಳುತ್ತವೆ?", "a": "Because they have curved surfaces which help them rotate smoothly on a surface."},
+        {"q": "Why do flat objects slide? / ಚಪ್ಪಟೆ ವಸ್ತುಗಳು ಯಾಕೆ ಜಾರುತ್ತವೆ?", "a": "Because they have flat surfaces that stay stable against the ground."}
+      ],
+      "q4": [
+        {"q": "Differentiate between rolling and sliding objects with examples. / ಉರುಳುವ ಮತ್ತು ಜಾರುವ ವಸ್ತುಗಳ ನಡುವಿನ ವ್ಯತ್ಯಾಸವನ್ನು ಉದಾಹರಣೆಯೊಂದಿಗೆ ತಿಳಿಸಿ.", "a": "Objects with curved shapes like a marble or ball roll easily. Objects with flat faces like a book or box slide along a surface."}
+      ]
+    }
+  ],
+  "Chapter 3 – Mango Treat (ಮಾವಿನ ಹಬ್ಬ - Numbers 1 to 9)": [
+    {
+      "no": 3,
+      "name": "Counting and Numbers 1 to 9 (ಸಂಖ್ಯೆಗಳು 1 ರಿಂದ 9)",
+      "type": "Arithmetic",
+      "q1": [
+        {"q": "What comes after 4? / 4 ರ ನಂತರ ಯಾವ ಸಂಖ್ಯೆ ಬರುತ್ತದೆ?", "a": "5"},
+        {"q": "What is 1 more than 8? / 8 ಕ್ಕಿಂತ 1 ಹೆಚ್ಚು ಎಷ್ಟು?", "a": "9"},
+        {"q": "How many fingers do you have in one hand? / ನಿಮ್ಮ ಒಂದು ಕೈಯಲ್ಲಿ ಎಷ್ಟು ಬೆರಳುಗಳಿವೆ?", "a": "5"},
+        {"q": "Write number name for 3. / 3 ರ ಅಕ್ಷರ ರೂಪ ಬರೆಯಿರಿ.", "a": "Three"}
+      ],
+      "q2": [
+        {"q": "Count from 1 to 5 in words. / 1 ರಿಂದ 5 ರವರೆಗೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ.", "a": "One, Two, Three, Four, Five."},
+        {"q": "Which number is bigger: 7 or 4? / 7 ಅಥವಾ 4 ರಲ್ಲಿ ಯಾವುದು ದೊಡ್ಡದು?", "a": "7 is bigger than 4."}
+      ],
+      "q4": [
+        {"q": "Explain how counting helps us in daily life. / ದೈನಂದಿನ ಜೀವನದಲ್ಲಿ ಎಣಿಕೆಯು ನಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ ಎಂಬುದನ್ನು ವಿವರಿಸಿ.", "a": "Counting helps us find the exact quantity of items, share things equally, and keep track of objects around us like fruits, books, and animals."}
+      ]
+    }
+  ],
+  "Chapter 4 – Making 10 (ಹತ್ತನ್ನು ಮಾಡುವುದು)": [
+    {
+      "no": 4,
+      "name": "Making Ten & Zero (ಹತ್ತನ್ನು ಮಾಡುವುದು ಮತ್ತು ಸೊನ್ನೆ)",
+      "type": "Arithmetic",
+    "q1": [
+        {"q": "What number added to 5 makes 10? / 5 ಕ್ಕೆ ಎಷ್ಟು ಸೇರಿಸಿದರೆ 10 ಆಗುತ್ತದೆ?", "a": "5"},
+        {"q": "What is the value of zero? / ಸೊನ್ನೆಯ ಬೆಲೆ ಏನು?", "a": "Zero means nothing or no quantity."},
+        {"q": "What number added to 9 makes 10? / 9 ಕ್ಕೆ ಎಷ್ಟು ಸೇರಿಸಿದರೆ 10 ಆಗುತ್ತದೆ?", "a": "1"},
+        {"q": "How many fingers are there in both hands? / ನಿಮ್ಮ ಎರಡೂ ಕೈಗಳಲ್ಲಿ ಸೇರಿ ಒಟ್ಟು ಎಷ್ಟು ಬೆರಳುಗಳಿವೆ?", "a": "10"}
+      ],
+      "q2": [
+        {"q": "Write any two number pairs of 10. / 10 ರ ಯಾವುದೇ ಎರಡು ಸಂಖ್ಯಾ ಜೋಡಿಗಳನ್ನು ಬರೆಯಿರಿ.", "a": "5 and 5, 8 and 2."},
+        {"q": "What happens when you subtract a number from itself? / ಯಾವುದೇ ಸಂಖ್ಯೆಯಿಂದ ಅದೇ ಸಂಖ್ಯೆಯನ್ನು ಕಳೆದರೆ ಏನಾಗುತ್ತದೆ?", "a": "It becomes zero (0)."}
+      ],
+      "q4": [
+        {"q": "Explain the concept of zero with a practical example. / ಸೊನ್ನೆಯ ಪರಿಕಲ್ಪನೆಯನ್ನು ಉದಾಹರಣೆಯೊಂದಿಗೆ ವಿವರಿಸಿ.", "a": "Zero represents absence of quantity. If you have 3 chocolates and eat all 3, you are left with 0 chocolates."}
+      ]
+    }
+  ],
+  "Chapter 5 – How Many? (ಎಷ್ಟು? - Addition and Subtraction)": [
+    {
+      "no": 5,
+      "name": "Single Digit Addition & Subtraction (ಸಂಕಲನ ಮತ್ತು ವ್ಯವಕಲನ)",
+      "type": "Arithmetic",
+      "q1": [
+        {"q": "What is 4 plus 2? / 4 ಮತ್ತು 2 ರ ಮೊತ್ತ ಎಷ್ಟು?", "a": "6"},
+        {"q": "What is 7 minus 3? / 7 ರಲ್ಲಿ 3 ಕಳೆದರೆ ಎಷ್ಟು?", "a": "4"},
+        {"q": "What is 5 + 0? / 5 ಮತ್ತು 0 ರ ಮೊತ್ತ ಎಷ್ಟು?", "a": "5"},
+        {"q": "Solve: 6 - 2 = ? / ಬಿಡಿಸಿ: 6 - 2 = ?", "a": "4"}
+      ],
+      "q2": [
+        {"q": "If you have 3 apples and get 2 more, how many do total? / ನಿಮ್ಮ ಬಳಿ 3 ಸೇಬುಗಳಿದ್ದು ಇನ್ನೂ 2 ಸೇಬುಗಳನ್ನು ಪಡೆದರೆ ಒಟ್ಟು ಎಷ್ಟು?", "a": "Total is 5 apples (3 + 2 = 5)."},
+        {"q": "Rahul had 5 pens and gave 2 to his friend. How many are left? / ರಾಹುಲ್ ಬಳಿ 5 ಪೆನ್‌ಗಳಿದ್ದು 2 ಅನ್ನು ಸ್ನೇಹಿತನಿಗೆ ಕೊಟ್ಟರೆ ಎಷ್ಟು ಉಳಿಯುತ್ತವೆ?", "a": "3 pens are left (5 - 2 = 3)."}
+      ],
+      "q4": [
+        {"q": "Explain the difference between addition and subtraction. / ಸಂಕಲನ ಮತ್ತು ವ್ಯವಕಲನದ ನಡುವಿನ ವ್ಯತ್ಯಾಸವನ್ನು ವಿವರಿಸಿ.", "a": "Addition means putting things together to find the total sum, while subtraction means taking away or finding what is left after removal."}
+      ]
+    }
+  ]
+};
+
+const GRAMMAR = [
+  {"q": "What comes after number 9? / ಸಂಖ್ಯೆ 9 ರ ನಂತರ ಯಾವುದು ಬರುತ್ತದೆ?", "a": "10"},
+  {"q": "Write the number name for 6. / 6 ರ ಅಕ್ಷರ ರೂಪ ಬರೆಯಿರಿ.", "a": "Six"},
+  {"q": "Solve: 3 + 3 = ? / ಬಿಡಿಸಿ: 3 + 3 = ?", "a": "6"},
+  {"q": "Solve: 8 - 4 = ? / ಬಿಡಿಸಿ: 8 - 4 = ?", "a": "4"},
+  {"q": "Which shape rolls: a ball or a book? / ಯಾವುದು ಉರುಳುತ್ತದೆ: ಚೆಂಡು ಅಥವಾ ಪುಸ್ತಕ?", "a": "Ball"},
+  {"q": "How many days are there in a week? / ಒಂದು ವಾರದಲ್ಲಿ ಎಷ್ಟು ದಿನಗಳಿವೆ?", "a": "7"}
+];
+
+const section=document.getElementById('section'),chapter=document.getElementById('chapter');
+Object.keys(DATA).forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k;section.appendChild(o)});
+function fill(){chapter.innerHTML='';DATA[section.value].forEach((x,i)=>{let o=document.createElement('option');o.value=i;o.textContent=x.no+'. '+x.name;chapter.appendChild(o)})}section.onchange=fill;fill();
+document.querySelectorAll('input[name=marks]').forEach(x=>x.onchange=()=>{document.querySelectorAll('.pill').forEach(p=>p.classList.remove('selected'));x.parentElement.classList.add('selected')});
+let current=null,marks=20,generated={a:[],b:[],c:[]};
+function pick(arr,n){let c=[...arr],o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(Math.random()*c.length),1)[0]);return o}
+function pool(k){return [...(current[k]||[]),...GRAMMAR]}
+function buildSet(){let p=marks===15?{a:9,b:3,c:0}:marks===20?{a:10,b:3,c:1}:{a:9,b:4,c:2};generated.a=pick(pool('q1'),p.a);generated.b=pick(pool('q2'),p.b);generated.c=pick(pool('q4'),p.c)}
+function generate(){current=DATA[section.value][+chapter.value];marks=+document.querySelector('input[name=marks]:checked').value;buildSet();render()}
+function shuffle(){if(!current){generate();return}buildSet();render()}
+function qhtml(a,m){return a.map(x=>'<li class="paper-question" data-mark="'+m+'" contenteditable="true">'+x.q+' <span class="qmark">['+m+' Mark'+(m>1?'s':'')+']</span></li>').join('')}
+function ahtml(a){return a.map(x=>'<li><b>Question:</b> '+x.q+'<br><b>Answer:</b> '+x.a+'</li>').join('')}
+function render(){let a=generated.a,b=generated.b,c=generated.c,total=a.length+b.length*2+c.length*4,school=document.getElementById('schoolName').value||'____________________________ SCHOOL';
+document.getElementById('paper').innerHTML='<div class="school-name" contenteditable="true">'+school+'</div><div class="subject-line">Mathematics (Bilingual) | 1st Standard | '+document.getElementById('year').value+'</div><div class="test-title">'+current.no+'. '+current.name+'</div><hr><div class="meta-row"><div><b>Teacher:</b> '+(document.getElementById('teacher').value||'____________')+'</div><div><b>Date:</b> '+(document.getElementById('date').value||'____________')+'</div><div><b>Total Marks:</b> '+total+'</div><div><b>Time:</b> __________</div></div><hr><div class="marks-formula-box">Part A = 1 mark each | Part B = 2 marks each | Part C = 4 marks each</div><div class="section-title">Part A: Answer the following questions. (1 Mark each / ಒಂದು ಅಂಕದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partA">'+qhtml(a,1)+'</ol><div class="section-title">Part B: Answer the following questions. (2 Marks each / ಎರಡು ಅಂಕದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partB">'+qhtml(b,2)+'</ol><div class="section-title">Part C: Answer the following in detail. (4 Marks each / ವಿವರವಾದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partC">'+qhtml(c,4)+'</ol><div class="marks-formula-box" id="totalBox">Total Marks = '+total+'</div><div style="text-align:center;margin-top:20px;font-weight:bold">*** All The Best / ಶುಭ ಹಾರೈಕೆಗಳು ***</div><div class="pdf-footer"><b>SCHOOL RESOURCE CENTER</b></div><div id="answerSection"><div class="answer-title">Answer Key (Answers in English)</div><div class="section-title">Part A Answers</div><ol>'+ahtml(a)+'</ol><div class="section-title">Part B Answers</div><ol>'+ahtml(b)+'</ol><div class="section-title">Part C Answers</div><ol>'+ahtml(c)+'</ol></div>';document.getElementById('paper').style.display='block';document.getElementById('actions').style.display='block'}
+function updateTotal(){let t=0;document.querySelectorAll('#paper .paper-question').forEach(x=>t+=Number(x.dataset.mark||0));document.getElementById('totalBox').textContent='Total Marks = '+t;document.querySelector('#paper .meta-row div:nth-child(3)').innerHTML='<b>Total Marks:</b> '+t}
+function addQuestion(){if(!current){generate();return}let m=prompt('Enter marks for your question: 1, 2 or 4','1');if(m===null)return;m=Number(m);if(![1,2,4].includes(m)){alert('Please enter only 1, 2 or 4 marks.');return}let q=prompt('Type your question (English / ಕನ್ನಡ):');if(!q||!q.trim())return;let target=m===1?document.getElementById('partA'):m===2?document.getElementById('partB'):document.getElementById('partC');let li=document.createElement('li');li.className='paper-question';li.dataset.mark=m;li.contentEditable='true';li.innerHTML=q.trim()+' <span class="qmark">['+m+' Mark'+(m>1?'s':'')+']</span>';target.appendChild(li);updateTotal()}
+function toggleAnswers(){let x=document.getElementById('answerSection');if(x)x.style.display=x.style.display==='block'?'none':'block'}
+document.getElementById('includeAnswers').onchange=e=>{let x=document.getElementById('answerSection');if(x)x.classList.toggle('print-with-answers',e.target.checked)};function resetAll(){location.reload()}
+</script>
+</body>
+</html>
