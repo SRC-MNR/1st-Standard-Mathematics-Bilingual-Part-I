@@ -34,6 +34,11 @@ button{background:#183b69;color:#fff;border:0;padding:12px 22px;border-radius:24
 ol{padding-left:25px}
 li{margin-bottom:10px}
 .qmark{color:#a33;font-weight:bold;font-size:13px}
+
+/* Answer Space Styling */
+.answer-space{margin-top:6px;margin-bottom:12px;}
+.answer-lines{border-bottom:1px dotted #888;height:24px;width:100%;margin-bottom:6px;}
+
 .marks-formula-box{text-align:center;font-weight:bold;margin-top:16px;padding:9px;border:2px dashed #183b69;background:#f4f8ff}
 .pdf-footer{text-align:center;border-top:1px solid #ccc;margin-top:28px;padding-top:6px;font-size:12px}
 #answerSection{display:none;page-break-before:always}
@@ -51,7 +56,7 @@ li{margin-bottom:10px}
 <body>
 <div class="container">
 <h1 class="no-print">1st Standard Mathematics Question Paper Generator</h1>
-<div class="subtitle no-print">1st Standard Mathematics (Bilingual) – Part I | 2026-27[cite: 4]</div>
+<div class="subtitle no-print">1st Standard Mathematics (Bilingual) – Part I | 2026-27</div>
 <div class="subtitle no-print" style="font-size:13px;color:#16865b">Questions appear in English and Kannada. Answers are provided in English.</div>
 
 <div class="panel no-print">
@@ -67,10 +72,16 @@ li{margin-bottom:10px}
 </div>
 
 <div class="panel green no-print">
-  <h2>2. Select Chapter</h2>
+  <h2>2. Select Chapter & Answer Space</h2>
   <div class="grid">
     <div><label>Unit / Chapter</label><select id="section"></select></div>
     <div><label>Sub-Topic</label><select id="chapter"></select></div>
+    <div style="grid-column:span 2">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal; margin-top:5px;">
+        <input type="checkbox" id="includeAnswerSpace" checked style="width:18px; height:18px; accent-color:#183b69;">
+        <strong>Provide space/lines for students to write answers</strong>
+      </label>
+    </div>
   </div>
 </div>
 
@@ -232,12 +243,67 @@ function pool(k){return [...(current[k]||[]),...GRAMMAR]}
 function buildSet(){let p=marks===15?{a:9,b:3,c:0}:marks===20?{a:10,b:3,c:1}:{a:9,b:4,c:2};generated.a=pick(pool('q1'),p.a);generated.b=pick(pool('q2'),p.b);generated.c=pick(pool('q4'),p.c)}
 function generate(){current=DATA[section.value][+chapter.value];marks=+document.querySelector('input[name=marks]:checked').value;buildSet();render()}
 function shuffle(){if(!current){generate();return}buildSet();render()}
-function qhtml(a,m){return a.map(x=>'<li class="paper-question" data-mark="'+m+'" contenteditable="true">'+x.q+' <span class="qmark">['+m+' Mark'+(m>1?'s':'')+']</span></li>').join('')}
+
+function qhtml(a,m){
+  let includeSpace = document.getElementById('includeAnswerSpace').checked;
+  let linesCount = m === 1 ? 1 : m === 2 ? 3 : 5;
+  return a.map(x=>{
+    let spaceHtml = '';
+    if(includeSpace){
+      let lines = '';
+      for(let i=0; i<linesCount; i++){
+        lines += `<div class="answer-lines"></div>`;
+      }
+      spaceHtml = `<div class="answer-space">${lines}</div>`;
+    }
+    return '<li class="paper-question" data-mark="'+m+'" contenteditable="true">'+x.q+' <span class="qmark">['+m+' Mark'+(m>1?'s':'')+']</span></li>'+spaceHtml;
+  }).join('');
+}
+
 function ahtml(a){return a.map(x=>'<li><b>Question:</b> '+x.q+'<br><b>Answer:</b> '+x.a+'</li>').join('')}
-function render(){let a=generated.a,b=generated.b,c=generated.c,total=a.length+b.length*2+c.length*4,school=document.getElementById('schoolName').value||'____________________________ SCHOOL';
-document.getElementById('paper').innerHTML='<div class="school-name" contenteditable="true">'+school+'</div><div class="subject-line">Mathematics (Bilingual) | 1st Standard | '+document.getElementById('year').value+'</div><div class="test-title">'+current.no+'. '+current.name+'</div><hr><div class="meta-row"><div><b>Teacher:</b> '+(document.getElementById('teacher').value||'____________')+'</div><div><b>Date:</b> '+(document.getElementById('date').value||'____________')+'</div><div><b>Total Marks:</b> '+total+'</div><div><b>Time:</b> __________</div></div><hr><div class="marks-formula-box">Part A = 1 mark each | Part B = 2 marks each | Part C = 4 marks each</div><div class="section-title">Part A: Answer the following questions. (1 Mark each / ಒಂದು ಅಂಕದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partA">'+qhtml(a,1)+'</ol><div class="section-title">Part B: Answer the following questions. (2 Marks each / ಎರಡು ಅಂಕದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partB">'+qhtml(b,2)+'</ol><div class="section-title">Part C: Answer the following in detail. (4 Marks each / ವಿವರವಾದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partC">'+qhtml(c,4)+'</ol><div class="marks-formula-box" id="totalBox">Total Marks = '+total+'</div><div style="text-align:center;margin-top:20px;font-weight:bold">*** All The Best / ಶುಭ ಹಾರೈಕೆಗಳು ***</div><div class="pdf-footer"><b>SCHOOL RESOURCE CENTER</b></div><div id="answerSection"><div class="answer-title">Answer Key (Answers in English)</div><div class="section-title">Part A Answers</div><ol>'+ahtml(a)+'</ol><div class="section-title">Part B Answers</div><ol>'+ahtml(b)+'</ol><div class="section-title">Part C Answers</div><ol>'+ahtml(c)+'</ol></div>';document.getElementById('paper').style.display='block';document.getElementById('actions').style.display='block'}
+
+function render(){
+  let a=generated.a,b=generated.b,c=generated.c,total=a.length+b.length*2+c.length*4,school=document.getElementById('schoolName').value||'____________________________ SCHOOL';
+  document.getElementById('paper').innerHTML='<div class="school-name" contenteditable="true">'+school+'</div><div class="subject-line">Mathematics (Bilingual) | 1st Standard | '+document.getElementById('year').value+'</div><div class="test-title">'+current.no+'. '+current.name+'</div><hr><div class="meta-row"><div><b>Teacher:</b> '+(document.getElementById('teacher').value||'____________')+'</div><div><b>Date:</b> '+(document.getElementById('date').value||'____________')+'</div><div><b>Total Marks:</b> '+total+'</div><div><b>Time:</b> __________</div></div><hr><div class="marks-formula-box">Part A = 1 mark each | Part B = 2 marks each | Part C = 4 marks each</div><div class="section-title">Part A: Answer the following questions. (1 Mark each / ಒಂದು ಅಂಕದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partA">'+qhtml(a,1)+'</ol><div class="section-title">Part B: Answer the following questions. (2 Marks each / ಎರಡು ಅಂಕದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partB">'+qhtml(b,2)+'</ol><div class="section-title">Part C: Answer the following in detail. (4 Marks each / ವಿವರವಾದ ಪ್ರಶ್ನೆಗಳು)</div><ol id="partC">'+qhtml(c,4)+'</ol><div class="marks-formula-box" id="totalBox">Total Marks = '+total+'</div><div style="text-align:center;margin-top:20px;font-weight:bold">*** All The Best / ಶುಭ ಹಾರೈಕೆಗಳು ***</div><div class="pdf-footer"><b>SCHOOL RESOURCE CENTER</b></div><div id="answerSection"><div class="answer-title">Answer Key (Answers in English)</div><div class="section-title">Part A Answers</div><ol>'+ahtml(a)+'</ol><div class="section-title">Part B Answers</div><ol>'+ahtml(b)+'</ol><div class="section-title">Part C Answers</div><ol>'+ahtml(c)+'</ol></div>';
+  document.getElementById('paper').style.display='block';
+  document.getElementById('actions').style.display='block';
+}
+
 function updateTotal(){let t=0;document.querySelectorAll('#paper .paper-question').forEach(x=>t+=Number(x.dataset.mark||0));document.getElementById('totalBox').textContent='Total Marks = '+t;document.querySelector('#paper .meta-row div:nth-child(3)').innerHTML='<b>Total Marks:</b> '+t}
-function addQuestion(){if(!current){generate();return}let m=prompt('Enter marks for your question: 1, 2 or 4','1');if(m===null)return;m=Number(m);if(![1,2,4].includes(m)){alert('Please enter only 1, 2 or 4 marks.');return}let q=prompt('Type your question (English / ಕನ್ನಡ):');if(!q||!q.trim())return;let target=m===1?document.getElementById('partA'):m===2?document.getElementById('partB'):document.getElementById('partC');let li=document.createElement('li');li.className='paper-question';li.dataset.mark=m;li.contentEditable='true';li.innerHTML=q.trim()+' <span class="qmark">['+m+' Mark'+(m>1?'s':'')+']</span>';target.appendChild(li);updateTotal()}
+
+function addQuestion(){
+  if(!current){generate();return}
+  let m=prompt('Enter marks for your question: 1, 2 or 4','1');
+  if(m===null)return;
+  m=Number(m);
+  if(![1,2,4].includes(m)){alert('Please enter only 1, 2 or 4 marks.');return}
+  let q=prompt('Type your question (English / ಕನ್ನಡ):');
+  if(!q||!q.trim())return;
+  let target=m===1?document.getElementById('partA'):m===2?document.getElementById('partB'):document.getElementById('partC');
+  let li=document.createElement('li');
+  li.className='paper-question';
+  li.dataset.mark=m;
+  li.contentEditable='true';
+  li.innerHTML=q.trim()+' <span class="qmark">['+m+' Mark'+(m>1?'s':'')+']</span>';
+  
+  let includeSpace = document.getElementById('includeAnswerSpace').checked;
+  if(includeSpace){
+    let linesCount = m === 1 ? 1 : m === 2 ? 3 : 5;
+    let spaceDiv = document.createElement('div');
+    spaceDiv.className = 'answer-space';
+    for(let i=0; i<linesCount; i++){
+      let line = document.createElement('div');
+      line.className = 'answer-lines';
+      spaceDiv.appendChild(line);
+    }
+    target.appendChild(li);
+    target.appendChild(spaceDiv);
+  } else {
+    target.appendChild(li);
+  }
+  updateTotal();
+}
+
 function toggleAnswers(){let x=document.getElementById('answerSection');if(x)x.style.display=x.style.display==='block'?'none':'block'}
 document.getElementById('includeAnswers').onchange=e=>{let x=document.getElementById('answerSection');if(x)x.classList.toggle('print-with-answers',e.target.checked)};function resetAll(){location.reload()}
 </script>
